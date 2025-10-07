@@ -1,0 +1,50 @@
+<style>
+    /* 未読バッジの基本スタイル */
+    .notification-badge {
+        position: absolute;
+        top: 0px; /* アイコンの右上に配置 */
+        right: 5px; 
+        background-color: #ff4500; /* オレンジレッド */
+        color: white;
+        border-radius: 50%;
+        padding: 2px 6px;
+        font-size: 0.7em;
+        line-height: 1;
+        font-weight: bold;
+        min-width: 10px;
+        text-align: center;
+        display: block; 
+    }
+    .nav-item {
+        position: relative; /* バッジを絶対配置するために必要 */
+        /* ... 既存のnav-itemのスタイル ... */
+    }
+    /* 既存のCSSに上記を追記してください */
+</style>
+
+<nav class="nav-bar">
+    
+    <a href="{{ url_for('index') }}" class="nav-item" aria-label="ホーム">🏠</a>
+    
+    {% if session.get('user_id') %}
+        <a href="{{ url_for('mypage') }}" class="nav-item" aria-label="マイページ">👤</a>
+        
+        <a href="{{ url_for('message') }}" class="nav-item" aria-label="メッセージ">
+            💬
+            {% if unread_count is defined and unread_count > 0 %}
+                <span class="notification-badge">{{ unread_count }}</span>
+            {% endif %}
+        </a>
+        
+        <a href="{{ url_for('logout') }}" class="nav-item logout-btn" aria-label="ログアウト">🚪</a>
+        
+    {% else %}
+        <a href="{{ url_for('login') }}" class="nav-item login-btn" aria-label="ログイン">🔑</a>
+    {% endif %}
+
+    <a href="https://tenki.jp/forecast/10/50/9110/47211/10days.html" 
+       class="nav-item" 
+       aria-label="天気予報" 
+       target="_blank"
+       title="天気予報（外部サイトへ）">☀️</a>
+</nav>

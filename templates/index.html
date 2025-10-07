@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家事管理アプリ - Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* 削除ボタンのスタイル (今回は使わないが、念のため残す) */
+        .delete-button {
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 20px;
+            margin-left: 10px;
+        }
+        /* 家事追加フォームを初期状態で非表示にするCSS */
+        #add-task-form-container {
+            display: none; /* 初期状態では非表示 */
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px solid #add8e6; /* パステルブルーの枠線 */
+            border-radius: 10px;
+            background-color: #f0f8ff; /* アリスブルーの背景 */
+        }
+        
+        /* ★★★ CSSルール ★★★ */
+        
+        /* 元の「消去」カラムを初期状態で非表示 */
+        .delete-original-column {
+            display: none; 
+            text-align: center;
+        }
+        
+        /* チェックボックス列（選択）を初期状態で非表示 */
+        .delete-checkbox-column {
+            display: none; 
+            text-align: center;
+        }
+        
+        /* 💡 bodyにdelete-modeの目印がついたとき */
+        /* 1. チェックボックスの列（選択）を表示する */
+        .delete-mode .delete-checkbox-column {
+             display: table-cell !important;
+        }
+        /* 2. 元の「消去」列を非表示にする */
+        .delete-mode .delete-original-column {
+             display: none !important;
+        }
+        
+        /* 💡 追加: 削除ボタンが無効（disabled）なときの見た目 */
+        #bulk-delete-submit-button:disabled {
+            background-color: #cccccc !important;
+            cursor: not-allowed;
+        }
+
+        /* ★★★ ナビゲーションバーのスタイル（横並び・下部固定）の修正 ★★★ */
+        .navbar {
+            display: flex;
+            justify-content: center;  /* ★★★ 修正点：アイコン全体を中央に寄せる ★★★ */
+            align-items: center;
+            
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            
+            background-color: #333;
+            padding: 10px 0;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+        .nav-item {
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+            text-align: center;
+            font-size: 1.8em; /* アイコンだけの表示のため、少し大きくしました */
+            /* flex-grow: 1; を削除し、間隔を設定します */
+            margin: 0 15px; /* ★★★ 修正点：アイコンの左右にスペースを設ける ★★★ */
+            min-width: 40px; 
+        }
+        .nav-item:hover {
+            background-color: #555;
+            border-radius: 5px;
+        }
+        
+        /* ログアウト/ログインボタンのスタイルを調整 */
+        .logout-btn, .login-btn {
+            background-color: #dc143c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .login-btn {
+            background-color: #ffd700;
+            color: #333;
+        }
+        
+        /* 💡 固定ナビゲーションバーのために、コンテンツの下部に余白を追加 */
+        body {
+            padding-bottom: 70px; /* ナビゲーションバーの高さより少し大きく */
+        }
+
+        /* ★★★ CSSルールここまで ★★★ */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="banner">
+            {% if near_deadline_tasks %}
+                {% set user_names = near_deadline_tasks | map(attribute='user_name') | unique | list %}
+                ⏰ **{{ user_names | join('さん, ') }}さん**の**期限が近いタスクが{{ near_deadline_tasks|length }}件**あります！
+            {% else %}
+                ✨ **期限が近い家事はありません！** この調子で頑張りましょう！
+            {% endif %}
+        </div>
+        
+        <div class="action-buttons" style="justify-content: flex-start; margin-left: 5%;">
+            <button id="toggle-add-form-button" class="action-button" style="background-color: #ffd700;">＋ 家事追加</button>
+            
+            {% if session.get('user_id') %}
+            <button id="toggle-delete-mode-button" class="action-button" style="background-color: #ffb6c1;">🗑️ 家事消去</button>
+            
+            <button id="bulk-delete-submit-button" class="action-button" style="background-color: #dc143c; display: none;" disabled>一括消去</button>
+            {% endif %}
+        </div>
+        
+        <div id="add-task-form-container" class="action-buttons" style="flex-direction: column; align-items: flex-start; margin: 0 5%;">
+            <form method="POST" action="{{ url_for('add_task_record') }}" style="display: flex; gap: 10px; align-items: center; width: 100%; flex-wrap: wrap;">
+                
+                <select name="user_id" required style="padding: 8px; border-radius: 5px; border: 1px solid #ddd; min-width: 150px;">
+                    <option value="">👤 ユーザーを選択</option>
+                    {% for user in users %}
+                        <option value="{{ user.id }}">{{ user.name }}</option>
+                    {% endfor %}
+                </select>
+                
+                <select name="task_id" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd; flex-grow: 1;">
+                    <option value="">🧺 既存タスクを選択 (任意)</option>
+                    {% for task in tasks %}
+                        <option value="{{ task.id }}">{{ task.title }}</option>
+                    {% endfor %}
+                </select>
+                
+                <input type="text" name="new_task_title" placeholder="または新しい家事名を入力" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd; flex-grow: 1;">
+
+                <input type="date" name="date" required style="padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+                
+                <button type="submit" class="action-button" style="background-color: #ffd700;">追加確定</button>
+            </form>
+            <p style="font-size: 0.8em; color: #555; margin-top: 5px;">※ 既存タスクを選択するか、新しい家事名を入力してください。</p>
+        </div>
+        <form id="bulk-delete-form" method="POST" action="{{ url_for('bulk_delete_task_records') }}">
+            <table class="task-table">
+                <thead>
+                    <tr>
+                        <th>ユーザー名</th>
+                        <th>タスク</th>
+                        <th>期日</th>
+                        <th>完了/未完了</th>
+                        <th class="delete-original-column">消去</th> 
+                        <th id="bulk-delete-header" class="delete-checkbox-column">選択</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in task_records %}
+                    <tr>
+                        <td>{{ record.user_name }}</td>
+                        <td>{{ record.task_title }}</td>
+                        <td>{{ record.date }}</td>
+                        <td>
+                            <a href="{{ url_for('toggle_done', record_id=record.id, current_is_done=record.is_done) }}" 
+                               class="done-toggle">
+                                {% if record.is_done == 1 %}
+                                    <span class="done-mark">✅</span>
+                                {% else %}
+                                    <span class="undone-mark">❌</span>
+                                {% endif %}
+                            </a>
+                        </td>
+                        
+                        <td class="delete-original-column">
+                            </td>
+                        
+                        <td class="delete-checkbox-column">
+                            <input type="checkbox" name="record_ids" value="{{ record.id }}">
+                        </td>
+                        
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </form>
+        </div> <script>
+        // === 家事追加フォームの表示切り替え ===
+        document.getElementById('toggle-add-form-button').addEventListener('click', function() {
+            var formContainer = document.getElementById('add-task-form-container');
+            if (formContainer.style.display === 'none' || formContainer.style.display === '') {
+                formContainer.style.display = 'flex';
+            } else {
+                formContainer.style.display = 'none';
+            }
+        });
+        
+        // --- 一括削除ボタンの有効/無効を切り替える関数 ---
+        function updateBulkDeleteButton() {
+            var checkboxes = document.querySelectorAll('#bulk-delete-form input[type="checkbox"]');
+            var submitButton = document.getElementById('bulk-delete-submit-button');
+            var isChecked = Array.from(checkboxes).some(checkbox => checkbox.checked);
+            submitButton.disabled = !isChecked;
+        }
+        
+        // --- チェックボックスの状態が変更されたときにボタンの状態を更新するリスナー ---
+        document.addEventListener('DOMContentLoaded', function() {
+            var checkboxes = document.querySelectorAll('#bulk-delete-form input[type="checkbox"]');
+            checkboxes.forEach(function(checkbox) {
+                checkbox.addEventListener('change', updateBulkDeleteButton);
+            });
+        });
+
+        // === 家事消去モードの切り替え ===
+        document.getElementById('toggle-delete-mode-button').addEventListener('click', function() {
+            var isDeleteMode = document.body.classList.toggle('delete-mode');
+            
+            var deleteButton = document.getElementById('toggle-delete-mode-button');
+            var submitButton = document.getElementById('bulk-delete-submit-button');
+            
+            if (isDeleteMode) {
+                // 消去モードONになったとき
+                deleteButton.textContent = '❌ 消去モード終了';
+                submitButton.style.display = 'inline-block';
+                updateBulkDeleteButton();
+            } else {
+                // 消去モードOFFになったとき
+                deleteButton.textContent = '🗑️ 家事消去';
+                submitButton.style.display = 'none';
+                
+                // チェックをすべて外し、ボタンを無効に戻す
+                var checkboxes = document.querySelectorAll('#bulk-delete-form input[type="checkbox"]');
+                checkboxes.forEach(function(checkbox) {
+                    checkbox.checked = false;
+                });
+                submitButton.disabled = true;
+            }
+        });
+        
+        // 「一括消去」ボタンが押されたら、フォームを送信する
+        document.getElementById('bulk-delete-submit-button').addEventListener('click', function() {
+            if (!this.disabled && confirm('チェックしたタスクを本当に非表示にしますか？')) {
+                document.getElementById('bulk-delete-form').submit();
+            }
+        });
+    </script>
+    {% include '_nav.html' %}
+</body>
+</html>

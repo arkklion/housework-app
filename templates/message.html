@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>メッセージボード</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* 画面上部の固定ヘッダー */
+        .message-header-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #fff; /* 白い背景 */
+            border-bottom: 1px solid #ddd;
+            height: 60px; /* ヘッダーの高さ */
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            box-sizing: border-box;
+            z-index: 1000;
+        }
+        .message-header-bar h1 {
+            font-size: 1.2em;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center;
+            padding-right: 40px; /* 戻るボタンの幅の分、タイトルを中央に寄せる */
+        }
+        .back-button {
+            font-size: 1.8em; /* 戻るボタンのサイズ */
+            text-decoration: none;
+            color: #000;
+            line-height: 1;
+        }
+
+        /* 1. bodyの上部・下部パディングを設定 */
+        body {
+            /* ヘッダーの高さ(60px) + 余裕 */
+            padding-top: 70px; 
+            /* フォームの高さ(約60px) + 余裕 */
+            padding-bottom: 70px; 
+        }
+
+        /* メインコンテナ */
+        .message-container { 
+            width: 95%; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            padding-bottom: 0; 
+            padding-top: 0;
+        }
+
+        /* メッセージリスト */
+        .message-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* 共通メッセージアイテム */
+        .message-item {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: flex-start;
+        }
+
+        /* 相手のメッセージ (左寄せ) */
+        .other-message {
+            justify-content: flex-start;
+        }
+        .other-message .message-bubble {
+            background-color: #f0f0f0;
+            color: #333;
+            border-radius: 15px 15px 15px 0;
+            margin-right: auto;
+        }
+
+        /* 自分のメッセージ (右寄せ) */
+        .my-message {
+            justify-content: flex-end;
+        }
+        .my-message .message-bubble {
+            background-color: #a8e489;
+            color: #333;
+            border-radius: 15px 15px 0 15px;
+            margin-left: auto;
+        }
+        
+        /* メッセージバブル */
+        .message-bubble {
+            max-width: 70%;
+            padding: 10px 12px;
+            word-wrap: break-word;
+            font-size: 0.95em;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        }
+        
+        /* ユーザー名とタイムスタンプ */
+        .message-header {
+            font-size: 0.75em;
+            color: #777;
+            margin-bottom: 3px;
+            margin-left: 10px;
+        }
+        /* ★修正: 自分のメッセージでは名前を非表示にし、時刻をバブルの横に小さく表示したいが、
+              今回はシンプルにヘッダー内で名前を削除し、時刻を右寄せにするのみに留める */
+        .my-message .message-header {
+            text-align: right;
+            margin-right: 10px;
+            margin-left: 0;
+        }
+        /* ★追加: 相手のメッセージでは名前を目立たせる */
+        .other-message .message-header strong {
+            font-weight: bold;
+            color: #444; 
+            margin-right: 5px;
+        }
+
+
+        /* 投稿フォーム (下部固定) */
+        .post-form-container {
+            position: fixed;
+            bottom: 0; 
+            left: 0;
+            width: 100%;
+            padding: 10px 0;
+            background-color: #f7f7f7;
+            border-top: 1px solid #ddd;
+            z-index: 999; 
+        }
+        .post-form {
+            display: flex;
+            width: 95%;
+            max-width: 600px;
+            margin: 0 auto;
+            gap: 10px;
+        }
+        .post-form textarea {
+            flex-grow: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            resize: none;
+            height: 40px;
+            font-size: 1em;
+            line-height: 1.2;
+            overflow: hidden;
+        }
+        .post-form button {
+            background-color: #00bcd4;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2em;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .post-form button:hover {
+            background-color: #00acc1;
+        }
+    </style>
+</head>
+<body>
+    <header class="message-header-bar">
+        <a href="{{ url_for('mypage') }}" class="back-button" aria-label="マイページに戻る">&lt;</a>
+        <h1>💬 メッセージボード</h1>
+    </header>
+
+    <div class="message-container">
+        
+        <ul class="message-list">
+            {% for msg in messages %}
+                {% if msg.user_id == current_user_id %}
+                    <li class="message-item my-message">
+                        <div>
+                            <div class="message-header">
+                                {{ msg.timestamp[:10] }} {{ msg.timestamp[11:16] }}
+                            </div>
+                            <div class="message-bubble">
+                                {{ msg.content }}
+                            </div>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="message-item other-message">
+                        <div>
+                            <div class="message-header">
+                                <strong>{{ msg.user_name }}</strong> ({{ msg.timestamp[11:16] }})
+                            </div>
+                            <div class="message-bubble">
+                                {{ msg.content }}
+                            </div>
+                        </div>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+        
+    </div>
+
+    <div class="post-form-container">
+        <form method="POST" action="{{ url_for('message') }}" class="post-form">
+            <textarea name="content" placeholder="メッセージを入力..." required></textarea>
+            <button type="submit">⬆️</button>
+        </form>
+    </div>
+</body>
+</html>

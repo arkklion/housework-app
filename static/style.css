@@ -1,0 +1,151 @@
+/* static/style.css */
+
+/* アプリ全体のデザイン */
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f7f7f7; /* 背景は明るいグレー */
+    margin: 0;
+    padding: 0;
+    padding-bottom: 70px; /* ナビゲーションバーの分、下を開ける */
+}
+
+/* ヘッダーのバナーデザイン */
+.banner {
+    background-color: #ffb6c1; /* パステルピンク */
+    color: white;
+    padding: 10px;
+    margin: 15px;
+    border-radius: 15px; /* 角を丸く */
+    text-align: center;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* タスク操作ボタンのデザイン */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.action-button {
+    background-color: #90ee90; /* パステルグリーン */
+    color: #333;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 25px; /* 角を丸くして親しみやすく */
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s;
+}
+
+.action-button:hover {
+    background-color: #76c776; /* ホバーで少し濃く */
+}
+
+/* タスク一覧の表のデザイン */
+.task-table {
+    width: 90%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden; /* 角丸を適用するために必要 */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.task-table th, .task-table td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.task-table th {
+    background-color: #add8e6; /* パステルブルー */
+    color: #333;
+    font-weight: bold;
+}
+
+/* 完了/未完了のチェックボタンのデザイン */
+.done-toggle {
+    cursor: pointer;
+    font-size: 20px;
+    transition: transform 0.1s;
+}
+
+.done-toggle:hover {
+    transform: scale(1.1);
+}
+
+.done-mark {
+    color: #3cb371; /* 完了: ミディアムシーグリーン */
+}
+
+.undone-mark {
+    color: #ff6347; /* 未完了: トマト */
+}
+
+/* ★★★ ナビゲーションバーのデザイン (すべての画面共通) - mypage.htmlのCSSをここに移動 ★★★ */
+
+/* mypage.htmlの.navbarに相当するスタイルを、_nav.htmlで使用していると思われる.nav-barに適用 */
+.nav-bar {
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    position: fixed; 
+    bottom: 0; 
+    width: 100%; 
+    background-color: #fbf9f9; /* 背景色 */
+    padding: 10px 0; /* 上下のパディング */
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2); 
+    z-index: 1000;
+}
+
+/* mypage.htmlの.nav-itemに相当するスタイル */
+.nav-item { 
+    color: white; /* テキスト色 */
+    text-decoration: none; 
+    padding: 5px 10px; 
+    text-align: center; 
+    font-size: 1.8em; /* アイコンの大きさを決めているCSS */
+    margin: 0 15px; 
+    min-width: 40px; 
+    /* .nav-itemがアイコンとテキスト両方に適用される場合、アイコンを大きくする */
+}
+/* ナビゲーションバー内のアイコン（もし.iconクラスが使われていれば） */
+/* .nav-itemのfont-sizeがアイコンのサイズに影響しない場合、下記のCSSがアイコンのサイズを決定します */
+/* .nav-bar .icon { font-size: 1.8em; } */
+
+/* ----------------------------------------------------------------------- */
+/* 以下は元々style.cssにあったナビゲーション関連の残骸で、上記で上書きされましたが、もし使われていないなら削除しても構いません */
+/* ----------------------------------------------------------------------- */
+
+/* .nav-bar { 
+    position: fixed; 
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: white;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid #ddd;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #666;
+    font-size: 10px;
+}
+
+.icon {
+    font-size: 24px;
+    margin-bottom: 2px;
+} */
